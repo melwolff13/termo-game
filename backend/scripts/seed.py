@@ -45,20 +45,15 @@ PALAVRAS = [
     'trevo', 'troca', 'turma', 'urgir', 'valer', 'valor', 'vazio', 'verde', 'verbo', 'verme', 
     'verso', 'veste', 'vidro', 'vigia', 'vigor', 'vinho', 'virar', 'vista', 'viver', 'vulto', 
     ]
+
 def seed():
     db = SessionLocal()
     try:
-        count = 0
-        for p in PALAVRAS:
-            p = p.upper()
-            # verifica se a palavra ja existe no banco:
-            existe = db.query(Palavra).filter(Palavra.palavra == p).first()
-            if not existe:
-                # se não existir, adiciona ao banco
-                db.add(Palavra(palavra=p)) # db.add() não salva imediatamente, ele apenas marca o objeto para ser salvo. 
-                count += 1
-            db.commit() # o db.commit() é quem realmente envia tudo pro banco de uma vez no final
-            print(f"{count} palavras inseridas")
+        existentes = {p for (p,) in db.query(Palavra.palavra).all()}
+        novas = {p.upper() for p in PALAVRAS} - existentes
+        db.add_all(Palavra(palavra=p) for p in sorted(novas))
+        db.commit()
+        print(f"{len(novas)} palavras inseridas")
     finally:
         db.close()
 
