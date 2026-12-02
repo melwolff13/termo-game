@@ -29,13 +29,13 @@ def test_criar_partida_retorna_estado_inicial(client, db):
     assert pegar_secreta(db, dados["partida_id"]) not in resp.text
 
 
-def test_criar_partida_sem_palavras_retorna_422(client, db):
+def test_criar_partida_sem_palavras_retorna_503(client, db):
     db.query(Palavra).delete()
     db.commit()
 
     resp = client.post("/partidas", json=JOGADOR)
 
-    assert resp.status_code == 422
+    assert resp.status_code == 503
 
 
 def test_criar_partida_nao_redireciona(client):
@@ -131,10 +131,12 @@ def test_partida_encerrada_retorna_409(client, db):
     resp = tentar(client, partida_id, secreta)
 
     assert resp.status_code == 409
+    assert resp.json()["erro"]["codigo"] == "partida_encerrada"
 
 
 def test_partida_inexistente_retorna_404(client):
     assert client.get("/partidas/9999").status_code == 404
+    assert client.get("/partidas/9999").json()["erro"]["codigo"] == "partida_nao_encontrada"
     assert tentar(client, 9999, "TERMO").status_code == 404
 
 
@@ -143,3 +145,9 @@ def test_rota_de_estatisticas(client, db):
 
     assert resp.status_code == 200
     assert resp.json()["qtd_partidas"] == 0
+
+
+def test_corpo_invalido_usa_mesmo_formato_de_erro(client):
+    resp = client.post("/partidas", json={})
+    assert resp.status_code == 422
+    assert resp.json()["erro"]["codigo"] == "requisicao_invalida"

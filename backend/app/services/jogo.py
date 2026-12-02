@@ -1,20 +1,14 @@
 from sqlalchemy.orm import Session
 from sqlalchemy.sql import func
 from datetime import datetime, timezone
+
 from app.models.palavra import Palavra
 from app.models.partida import Partida, StatusPartida
 from app.models.tentativa import Tentativa
 
+from app.erros import PartidaNaoEncontrada, PartidaEncerrada, TentativaInvalida, SemPalavrasDisponiveis
+
 MAX_TENTATIVAS = 6
-
-class PartidaNaoEncontrada(Exception):
-    pass
-
-class PartidaEncerrada(Exception):
-    pass
-
-class TentativaInvalida(Exception):
-    pass
 
 def sortear_palavra(db: Session):
     palavra = (
@@ -24,7 +18,7 @@ def sortear_palavra(db: Session):
         .first()
     )
     if palavra is None:
-        raise ValueError("Nenhuma palavra disponível no banco.")
+        raise SemPalavrasDisponiveis("Nenhuma palavra disponível no banco.")
 
     return palavra
 
