@@ -9,7 +9,7 @@ JOGADOR = {"jogador_id": "jogador-teste"}
 
 
 def criar(client):
-    resp = client.post("/partidas/", json=JOGADOR)
+    resp = client.post("/partidas", json=JOGADOR)
     assert resp.status_code == 201
     return resp.json()["partida_id"]
 
@@ -19,7 +19,7 @@ def tentar(client, partida_id, jogada):
 
 
 def test_criar_partida_retorna_estado_inicial(client, db):
-    resp = client.post("/partidas/", json=JOGADOR)
+    resp = client.post("/partidas", json=JOGADOR)
 
     assert resp.status_code == 201
     dados = resp.json()
@@ -33,9 +33,14 @@ def test_criar_partida_sem_palavras_retorna_422(client, db):
     db.query(Palavra).delete()
     db.commit()
 
-    resp = client.post("/partidas/", json=JOGADOR)
+    resp = client.post("/partidas", json=JOGADOR)
 
     assert resp.status_code == 422
+
+
+def test_criar_partida_nao_redireciona(client):
+    resp = client.post("/partidas", json=JOGADOR, follow_redirects=False)
+    assert resp.status_code == 201
 
 
 def test_secreta_nao_aparece_durante_a_partida(client, db):

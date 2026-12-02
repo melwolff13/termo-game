@@ -15,7 +15,7 @@ router = APIRouter(
     tags=["partidas"]
 )
 
-@router.post("/", response_model=PartidaResponse, status_code=201)
+@router.post("", response_model=PartidaResponse, status_code=201)
 def post_criar_partida(body: CriarPartidaRequest, db: Session = Depends(get_db)):
     try:
         return criar_partida(body.jogador_id, db)
